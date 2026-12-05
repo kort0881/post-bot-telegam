@@ -1012,20 +1012,22 @@ def run(argv: list[str] | None = None) -> int:
 
     enrich(chosen, cfg)
     post = compose(chosen, cfg)
+    problems = validate_post(post, cfg)
     print("\n--- пост ---")
     print(post)
+    for pr in problems:
+        print(f"  ✗ {pr}")
     print(f"--- {len(post)} символов, кандидат {chosen['key']} (score {chosen['_score']}) ---\n")
+    if problems:
+        log.error("пост НЕ отправлен, претензии: %s", "; ".join(problems))
+        if a.post:
+            save_state(st)
+            return 3
 
     if not a.post:
         log.info("dry-run: не отправлено")
         save_state(st)
         return 0
-
-    problems = validate_post(post, cfg)
-    if problems:
-        log.error("пост НЕ отправлен, претензии: %s", "; ".join(problems))
-        save_state(st)
-        return 3
 
     ok, why = can_post(st, cfg)
     if not ok:

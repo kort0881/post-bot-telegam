@@ -26,3 +26,5 @@ img_*.jpeg
 
 # НЕ игнорируем базу данных SQLite - она должна сохраняться!
 # posted_articles.db - коммитится в репозиторий
+radar/radar.log
+radar/seen_topics.tmp

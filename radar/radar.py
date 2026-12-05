@@ -120,6 +120,14 @@ def tg_api(method: str, params: dict, token: str, timeout: int = 30) -> dict:
 TAG_RE = re.compile(r"<[^>]+>")
 
 
+def _no_first_person(t: str) -> str:
+    """Выкинуть предложения от первого лица: канал говорит о чужом материале,
+    а не «я проверил»."""
+    parts = re.split(r"(?<=[.!?])\s+", t)
+    kept = [p for p in parts if not re.match(r"\s*(я|мы|мой|моя|моё|наш|наша)\b", p.lower())]
+    return " ".join(kept).strip()
+
+
 def _dangling(s: str) -> bool:
     """Хвост, после которого фраза обрывается на полуслове смысла."""
     tail = s.rstrip().lower()
@@ -658,12 +666,14 @@ def compose(it: dict, cfg: dict) -> str:
 
     if kind == "ntc":
         head = f"<b>{title}</b>"
-        what = (f"На форуме NTC.party обсуждают тему: {esc(clean(text, 280) or 'подробности в ветке')}")
+        body_n = _no_first_person(clean(text, 300))
+        what = (f"На форуме NTC.party обсуждают: {esc(body_n)}" if body_n
+                else "На форуме NTC.party идёт обсуждение — подробности в ветке.")
         src = (f"Ветка набрала {m.get('posts', 0)} сообщений и {m.get('views', 0)} просмотров, "
                f"последняя активность — {_ago(epoch(m.get('last_posted')))}.")
     elif kind == "openwrt":
         head = f"<b>{title}</b>"
-        what = f"На форуме OpenWRT разбирают: {esc(clean(text, 280))}"
+        what = f"На форуме OpenWRT разбирают: {esc(_no_first_person(clean(text, 300)))}"
         src = f"В ветке {m.get('posts', 0)} сообщений."
     elif kind == "github":
         repo = m.get("repo", "")
@@ -680,7 +690,8 @@ def compose(it: dict, cfg: dict) -> str:
                    f"{m.get('reactions', 0)} реакций.")
     elif kind == "habr":
         head = f"<b>{title}</b>"
-        what = esc(clean(text, 320))
+        body = _no_first_person(clean(text, 340)) or "Автор разбирает, что видно в метаданных."
+        what = esc(body)
         src = "Разбор на Хабре."
     elif kind == "ooni":
         head = f"<b>{title}</b>"

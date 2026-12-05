@@ -847,11 +847,14 @@ def validate_post(post: str, cfg: dict) -> list[str]:
             errs.append(f"незакрытый тег <{tag}>")
     if plain.count("(") != plain.count(")"):
         errs.append("не сходятся скобки")
-    tail = plain.rstrip().split("\n")[0]
-    if BAD_END.search(plain.rstrip()):
-        errs.append("обрыв на союзе/аббревиатуре")
-    if plain.rstrip().endswith("…"):
-        errs.append("текст оборван многоточием")
+    body_lines = [ln.strip() for ln in plain.splitlines()
+                  if ln.strip() and not ln.strip().startswith("🔗")]
+    for ln in body_lines:
+        if BAD_END.search(ln):
+            errs.append(f"обрыв на союзе/аббревиатуре: «…{ln[-40:]}»")
+            break
+    if any(ln.endswith("…") for ln in body_lines):
+        errs.append("тело оборвано многоточием")
     if len(plain) < 220:
         errs.append(f"слишком короткий пост ({len(plain)} символов)")
     if "🔗 <a href=" not in post:

@@ -828,6 +828,41 @@ def _repo_facts(repo_url: str) -> dict:
     return facts
 
 
+# ─────────────────────────────── проверка поста ───────────────────────────
+
+BAD_END = re.compile(r"(т\.\s?[еёкдп]|\b(и|а|но|или|что|как|при|для|к|о|об|от|до|за|на|"
+                     r"по|со|в|с|у|из|без|над|под|через|между|это|также|только)|"
+                     r"[,:;\-—(])$", re.I)
+
+
+def validate_post(post: str, cfg: dict) -> list[str]:
+    """Страж перед отправкой: лучше не опубликовать, чем выпустить обрубок
+    с markdown-мусором. Возвращает список претензий (пусто = можно постить)."""
+    errs: list[str] = []
+    plain = htmlmod.unescape(TAG_RE.sub("", post))
+    if "**" in post or "##" in post or "__" in plain:
+        errs.append("markdown-мусор в тексте")
+    for tag in ("b", "i", "code", "a"):
+        if len(re.findall(rf"<{tag}\b", post)) != post.count(f"</{tag}>"):
+            errs.append(f"незакрытый тег <{tag}>")
+    if plain.count("(") != plain.count(")"):
+        errs.append("не сходятся скобки")
+    tail = plain.rstrip().split("\n")[0]
+    if BAD_END.search(plain.rstrip()):
+        errs.append("обрыв на союзе/аббревиатуре")
+    if plain.rstrip().endswith("…"):
+        errs.append("текст оборван многоточием")
+    if len(plain) < 220:
+        errs.append(f"слишком короткий пост ({len(plain)} символов)")
+    if "🔗 <a href=" not in post:
+        errs.append("нет ссылки на источник")
+    if "<b></b>" in post or "<code></code>" in post:
+        errs.append("пустой заголовок/имя")
+    if re.search(r"\b(я|мы)\b", plain):
+        errs.append("первое лицо в тексте")
+    return errs
+
+
 # ─────────────────────────────── публикация ───────────────────────────────
 
 def pick(cands: list[dict], st: dict, cfg: dict) -> dict | None:
@@ -982,6 +1017,12 @@ def run(argv: list[str] | None = None) -> int:
         log.info("dry-run: не отправлено")
         save_state(st)
         return 0
+
+    problems = validate_post(post, cfg)
+    if problems:
+        log.error("пост НЕ отправлен, претензии: %s", "; ".join(problems))
+        save_state(st)
+        return 3
 
     ok, why = can_post(st, cfg)
     if not ok:

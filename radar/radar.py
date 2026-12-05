@@ -127,8 +127,14 @@ def clean(text: str | None, limit: int | None = None) -> str:
     t = re.sub(r"\s+", " ", t).strip()
     if limit and len(t) > limit:
         cut = t[:limit]
-        dot = cut.rfind(". ")
-        t = cut[:dot + 1] if dot > limit * 0.5 else cut.rstrip() + "…"
+        # сначала пробуем закончить на предложении, иначе — на слове и с многоточием
+        ends = [mm.start() for mm in re.finditer(r"[.!?](?=\s+[А-ЯЁA-Z«\"(0-9])", cut)]
+        dot = ends[-1] if ends else -1
+        if dot > limit * 0.45:
+            t = cut[:dot + 1].strip()
+        else:
+            sp = cut.rfind(" ")
+            t = cut[:sp if sp > limit * 0.6 else limit].rstrip(" ,;:—-") + "…"
     return t
 
 
@@ -641,7 +647,9 @@ def compose(it: dict, cfg: dict) -> str:
             src = (f"Трекер {repo}: за сутки {m['burst']} обращений по одной теме, "
                    f"{m.get('comments', 0)} комментариев суммарно.")
         else:
-            what = f"В трекере {repo} обсуждают: {esc(clean(text, 300))}"
+            body = re.sub(r"^\s*(всем\s+)?привет[!,.]?\s*|^\s*добрый\s+(день|вечер)[!,.]?\s*", "",
+                          clean(text, 360), flags=re.I)
+            what = f"В трекере {repo} обсуждают: {esc(body)}"
             src = (f"Issue набрал {m.get('comments', 0)} комментариев и "
                    f"{m.get('reactions', 0)} реакций.")
     elif kind == "habr":

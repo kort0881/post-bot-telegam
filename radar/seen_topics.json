@@ -15,7 +15,7 @@
   },
   "gh:amnezia-vpn/amnezia-client#3274": {
    "first_seen": "2026-12-05T11:57+00:00",
-   "last_seen": "2026-12-05T14:20+00:00",
+   "last_seen": "2026-12-05T20:20+00:00",
    "posts": 0,
    "score": 10.2,
    "posted_at": "2026-12-05T11:57+00:00",
@@ -29,7 +29,7 @@
   },
   "ntc:26706": {
    "first_seen": "2026-12-05T11:57+00:00",
-   "last_seen": "2026-12-05T14:20+00:00",
+   "last_seen": "2026-12-05T20:20+00:00",
    "posts": 164,
    "score": 7.2
   },
@@ -86,14 +86,70 @@
    "last_seen": "2026-12-05T14:20+00:00",
    "posts": 0,
    "score": 8.0
+  },
+  "radar:yonggekkk/Cloudflare-vless-trojan": {
+   "first_seen": "2026-12-05T20:20+00:00",
+   "last_seen": "2026-12-05T20:20+00:00",
+   "posts": 0,
+   "score": 15.0,
+   "posted_at": "2026-12-05T20:20+00:00",
+   "posted_msg_id": 7226
+  },
+  "radar:ASCTeam-prog/DPI-ghostnet": {
+   "first_seen": "2026-12-05T20:20+00:00",
+   "last_seen": "2026-12-05T20:20+00:00",
+   "posts": 0,
+   "score": 15.0
+  },
+  "gh:amnezia-vpn/amnezia-client#2933": {
+   "first_seen": "2026-12-05T20:20+00:00",
+   "last_seen": "2026-12-05T20:20+00:00",
+   "posts": 0,
+   "score": 12.8
+  },
+  "radar:r-slashslash/AWG-Router": {
+   "first_seen": "2026-12-05T20:20+00:00",
+   "last_seen": "2026-12-05T20:20+00:00",
+   "posts": 0,
+   "score": 12.0
+  },
+  "gh:amnezia-vpn/amnezia-client#2607": {
+   "first_seen": "2026-12-05T20:20+00:00",
+   "last_seen": "2026-12-05T20:20+00:00",
+   "posts": 0,
+   "score": 10.8
+  },
+  "habr:153959986414": {
+   "first_seen": "2026-12-05T20:20+00:00",
+   "last_seen": "2026-12-05T20:20+00:00",
+   "posts": 0,
+   "score": 8.0
+  },
+  "radarrel:xvzc/SpoofDPI:v1.7.0": {
+   "first_seen": "2026-12-05T20:20+00:00",
+   "last_seen": "2026-12-05T20:20+00:00",
+   "posts": 0,
+   "score": 7.0
+  },
+  "radarrel:hiddify/hiddify-next:draft": {
+   "first_seen": "2026-12-05T20:20+00:00",
+   "last_seen": "2026-12-05T20:20+00:00",
+   "posts": 0,
+   "score": 7.0
+  },
+  "gh:Flowseal/zapret-discord-youtube#19475": {
+   "first_seen": "2026-12-05T20:20+00:00",
+   "last_seen": "2026-12-05T20:20+00:00",
+   "posts": 0,
+   "score": 6.8
   }
  },
  "tg_offset": 0,
  "radar_chat_id": null,
- "last_post_at": "2026-12-05T11:57+00:00",
+ "last_post_at": "2026-12-05T20:20+00:00",
  "daily": {
   "date": "2026-12-05",
-  "count": 1
+  "count": 2
  },
  "radar_snapshot": {
   "repos": {
@@ -342,26 +398,33 @@
    "NOXCIS/Wiregate": "2026-12-02T10:10:24.818646+00:00",
    "Lemonochka/keqdroid": "2026-12-02T10:10:27.874136+00:00",
    "0xNyk/hermes-cf-bypass": "2026-12-02T10:10:31.678814+00:00",
-   "M-uzamilAli/Virtual-Private-Network-App": "skipped_ai"
+   "M-uzamilAli/Virtual-Private-Network-App": "skipped_ai",
+   "yonggekkk/Cloudflare-vless-trojan": "2026-12-05T19:54:49.647655+00:00",
+   "r-slashslash/AWG-Router": "2026-12-05T19:54:52.967295+00:00",
+   "cbeuw/Cloak": "2026-12-05T19:54:56.206516+00:00",
+   "ASCTeam-prog/DPI-ghostnet": "2026-12-05T19:54:59.612124+00:00",
+   "VictorViapiana/pncp-api-scraper": "skipped_ai",
+   "pjrpjr/verify-anytruth": "skipped_blacklist",
+   "pwn-all/lds-capture": "skipped_blacklist"
   },
   "releases": {
    "bol-van/zapret": "v72.13",
    "bol-van/zapret2": "v1.0.8",
    "ValdikSS/GoodbyeDPI": "0.2.3rc3",
    "hufrea/byedpi": "v0.17.3",
-   "xvzc/SpoofDPI": "v1.6.0",
+   "xvzc/SpoofDPI": "v1.7.0",
    "amnezia-vpn/amnezia-client": "5.1.1.10",
    "XTLS/Xray-core": "v26.11.9",
    "SagerNet/sing-box": "v1.15.0-alpha.16",
    "apernet/hysteria": "app/v2.14.0",
    "Gozargah/Marzban": "v0.8.4",
    "MHSanaei/3x-ui": "dev-latest",
-   "hiddify/hiddify-next": "v5.9.15",
+   "hiddify/hiddify-next": "draft",
    "MatsuriDayo/nekoray": "4.0.1",
-   "2dust/v2rayN": "8.0.2",
-   "2dust/v2rayNG": "2.4.4",
+   "2dust/v2rayN": "8.0.3",
+   "2dust/v2rayNG": "2.4.5",
    "MetaCubeX/mihomo": "Prerelease-Alpha"
   },
-  "saved": "2026-12-05T14:20+00:00"
+  "saved": "2026-12-05T20:20+00:00"
  }
 }

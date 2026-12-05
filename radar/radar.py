@@ -120,6 +120,16 @@ def tg_api(method: str, params: dict, token: str, timeout: int = 30) -> dict:
 TAG_RE = re.compile(r"<[^>]+>")
 
 
+def _body(text: str, limit: int = 700) -> str:
+    """Тело поста целиком, а не обрубок: несколько законченных предложений.
+    Если источник короче бюджета — отдаём как есть, без многоточия."""
+    t = clean(text)
+    if len(t) <= limit:
+        return t
+    cut = _cut_clean(t, limit)
+    return cut
+
+
 def _no_first_person(t: str) -> str:
     """Выкинуть предложения от первого лица: канал говорит о чужом материале,
     а не «я проверил»."""
@@ -666,14 +676,14 @@ def compose(it: dict, cfg: dict) -> str:
 
     if kind == "ntc":
         head = f"<b>{title}</b>"
-        body_n = _no_first_person(clean(text, 300))
+        body_n = _no_first_person(_body(text, 620))
         what = (f"На форуме NTC.party обсуждают: {esc(body_n)}" if body_n
                 else "На форуме NTC.party идёт обсуждение — подробности в ветке.")
         src = (f"Ветка набрала {m.get('posts', 0)} сообщений и {m.get('views', 0)} просмотров, "
                f"последняя активность — {_ago(epoch(m.get('last_posted')))}.")
     elif kind == "openwrt":
         head = f"<b>{title}</b>"
-        what = f"На форуме OpenWRT разбирают: {esc(_no_first_person(clean(text, 300)))}"
+        what = f"На форуме OpenWRT разбирают: {esc(_no_first_person(_body(text, 620)))}"
         src = f"В ветке {m.get('posts', 0)} сообщений."
     elif kind == "github":
         repo = m.get("repo", "")
@@ -684,13 +694,13 @@ def compose(it: dict, cfg: dict) -> str:
                    f"{m.get('comments', 0)} комментариев суммарно.")
         else:
             body = re.sub(r"^\s*(всем\s+)?привет[!,.]?\s*|^\s*добрый\s+(день|вечер)[!,.]?\s*", "",
-                          clean(text, 360), flags=re.I)
+                          _no_first_person(_body(text, 620)), flags=re.I)
             what = f"В трекере {repo} обсуждают: {esc(body)}"
             src = (f"Issue набрал {m.get('comments', 0)} комментариев и "
                    f"{m.get('reactions', 0)} реакций.")
     elif kind == "habr":
         head = f"<b>{title}</b>"
-        body = _no_first_person(clean(text, 340)) or "Автор разбирает, что видно в метаданных."
+        body = _no_first_person(_body(text, 620)) or "Автор разбирает, что видно в метаданных."
         what = esc(body)
         src = "Разбор на Хабре."
     elif kind == "ooni":

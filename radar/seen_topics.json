@@ -12,12 +12,35 @@
    "last_seen": "2026-12-05T11:57+00:00",
    "posts": 0,
    "score": 9.0
+  },
+  "gh:amnezia-vpn/amnezia-client#3274": {
+   "first_seen": "2026-12-05T11:57+00:00",
+   "last_seen": "2026-12-05T11:57+00:00",
+   "posts": 0,
+   "score": 10.2,
+   "posted_at": "2026-12-05T11:57+00:00",
+   "posted_msg_id": 7220
+  },
+  "habr:12433602959": {
+   "first_seen": "2026-12-05T11:57+00:00",
+   "last_seen": "2026-12-05T11:57+00:00",
+   "posts": 0,
+   "score": 8.0
+  },
+  "ntc:26706": {
+   "first_seen": "2026-12-05T11:57+00:00",
+   "last_seen": "2026-12-05T11:57+00:00",
+   "posts": 166,
+   "score": 7.2
   }
  },
  "tg_offset": 0,
  "radar_chat_id": null,
- "last_post_at": null,
- "daily": {},
+ "last_post_at": "2026-12-05T11:57+00:00",
+ "daily": {
+  "date": "2026-12-05",
+  "count": 1
+ },
  "radar_snapshot": {
   "repos": {
    "Flowseal/zapret-discord-youtube": "2026-09-21T08:52:21.580417+00:00",

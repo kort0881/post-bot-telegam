@@ -120,21 +120,47 @@ def tg_api(method: str, params: dict, token: str, timeout: int = 30) -> dict:
 TAG_RE = re.compile(r"<[^>]+>")
 
 
+def _dangling(s: str) -> bool:
+    """Хвост, после которого фраза обрывается на полуслове смысла."""
+    tail = s.rstrip().lower()
+    return bool(re.search(r"(\bт\.\s?[еёдпк]|\bт\.к|\bи|\bа|\bно|\bили|\bчто|\bкак|"
+                          r"\bэто|\bпри|\bдля|\bиз|\bна|\bпо|\bсо|\bв|\bс|[,:;\-—(])$", tail))
+
+
+def _balanced(s: str) -> bool:
+    return s.count("(") == s.count(")") and s.count("[") == s.count("]")
+
+
+def _cut_clean(t: str, limit: int) -> str:
+    """Обрезать так, чтобы фраза осталась читаемой: конец предложения с заглавной
+    следующего слова, закрытые скобки, без висящих «т.е.», «и», «(»."""
+    cut = t[:limit]
+    cands = [m.start() for m in re.finditer(r"[.!?](?=\s+[А-ЯЁA-Z«\"(0-9])", cut)]
+    for pos in reversed(cands):
+        piece = cut[:pos + 1].strip()
+        if len(piece) < limit * 0.45:
+            break
+        if _balanced(piece) and not _dangling(piece):
+            return piece
+    # нет годного предложения — режем по слову, но не оставляем открытую скобку
+    sp = cut.rfind(" ")
+    piece = cut[:sp if sp > limit * 0.6 else limit].rstrip(" ,;:—-")
+    if not _balanced(piece):
+        opened = piece.rfind("(")
+        if opened > 0:
+            piece = piece[:opened].rstrip(" ,;:—-")
+    while piece and _dangling(piece):
+        piece = piece.rsplit(" ", 1)[0].rstrip(" ,;:—-")
+    return piece + "…"
+
+
 def clean(text: str | None, limit: int | None = None) -> str:
     if not text:
         return ""
     t = htmlmod.unescape(TAG_RE.sub(" ", text))
     t = re.sub(r"\s+", " ", t).strip()
     if limit and len(t) > limit:
-        cut = t[:limit]
-        # сначала пробуем закончить на предложении, иначе — на слове и с многоточием
-        ends = [mm.start() for mm in re.finditer(r"[.!?](?=\s+[А-ЯЁA-Z«\"(0-9])", cut)]
-        dot = ends[-1] if ends else -1
-        if dot > limit * 0.45:
-            t = cut[:dot + 1].strip()
-        else:
-            sp = cut.rfind(" ")
-            t = cut[:sp if sp > limit * 0.6 else limit].rstrip(" ,;:—-") + "…"
+        t = _cut_clean(t, limit)
     return t
 
 

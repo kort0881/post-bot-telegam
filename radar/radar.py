@@ -528,6 +528,13 @@ def solutions(text: str, limit: int = 320) -> str:
     return out
 
 
+def _clean_title(t: str) -> str:
+    """Убрать markdown-мусор и ведущие эмодзи из заголовка источника."""
+    t = re.sub(r"[*_`#]{1,3}", "", t)
+    t = re.sub(r"^[^\w(\[]+", "", t, flags=re.UNICODE)
+    return re.sub(r"\s+", " ", t).strip()
+
+
 def esc(t: str) -> str:
     return htmlmod.escape(t, quote=False)
 
@@ -611,7 +618,7 @@ def _radar_note(text: str) -> str:
 
 def compose(it: dict, cfg: dict) -> str:
     kind, m = it["kind"], it["metrics"]
-    title = esc(it["title"].strip())
+    title = esc(_clean_title(it["title"]))
     text = it["text"] or ""
     sol = solutions((text + " " + (m.get("tail") or "")).strip(), 360)
     link = it["url"]

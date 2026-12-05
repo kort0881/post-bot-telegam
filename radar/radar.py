@@ -137,7 +137,18 @@ def _no_first_person(t: str) -> str:
                     r"стараюсь|проверил|проверила|проверяю|нашёл|нашла|делаю|сделал|сделала|"
                     r"пишу|расскажу|подумал|думаю|знаю|вижу|считаю|тестировал)\b", re.I)
     parts = re.split(r"(?<=[.!?])\s+", t)
-    kept = [p for p in parts if not FP.search(p)]
+    kept, dropped_prev = [], False
+    for p in parts:
+        bad = bool(FP.search(p))
+        # «Обе вещи закрыты…» без предыдущего предложения повисает — тоже выкидываем
+        if not bad and dropped_prev and re.match(r"\s*(обе|оба|это|эти|такие|он|она|они|"
+                                                 r"тогда|поэтому|при этом)\b", p.lower()):
+            bad = True
+        if bad:
+            dropped_prev = True
+            continue
+        kept.append(p)
+        dropped_prev = False
     return " ".join(kept).strip()
 
 

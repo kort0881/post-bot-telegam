@@ -775,7 +775,7 @@ def _shrink(post: str, limit: int) -> str:
         # режем самую длинную содержательную строку
         idx = max(range(len(lines)), key=lambda i: len(lines[i]) if 2 < i < len(lines) - 2 else 0)
         s = lines[idx]
-        lines[idx] = s[: max(60, len(s) - 120)].rsplit(" ", 1)[0] + "…"
+        lines[idx] = _cut_clean(s, max(80, len(s) - 120)).rstrip("…") + "…"
     return "\n".join(lines)
 
 

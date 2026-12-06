@@ -15,7 +15,7 @@
   },
   "gh:amnezia-vpn/amnezia-client#3274": {
    "first_seen": "2026-12-05T11:57+00:00",
-   "last_seen": "2026-12-06T07:24+00:00",
+   "last_seen": "2026-12-06T08:20+00:00",
    "posts": 0,
    "score": 10.2,
    "posted_at": "2026-12-05T11:57+00:00",
@@ -29,9 +29,9 @@
   },
   "ntc:26706": {
    "first_seen": "2026-12-05T11:57+00:00",
-   "last_seen": "2026-12-05T20:20+00:00",
-   "posts": 164,
-   "score": 7.2
+   "last_seen": "2026-12-06T08:20+00:00",
+   "posts": 168,
+   "score": 9.6
   },
   "habr:587624791316": {
    "first_seen": "2026-12-05T12:02+00:00",
@@ -103,9 +103,11 @@
   },
   "gh:amnezia-vpn/amnezia-client#2933": {
    "first_seen": "2026-12-05T20:20+00:00",
-   "last_seen": "2026-12-06T07:24+00:00",
+   "last_seen": "2026-12-06T08:20+00:00",
    "posts": 0,
-   "score": 12.8
+   "score": 12.8,
+   "posted_at": "2026-12-06T08:20+00:00",
+   "posted_msg_id": 7231
   },
   "radar:r-slashslash/AWG-Router": {
    "first_seen": "2026-12-05T20:20+00:00",
@@ -115,7 +117,7 @@
   },
   "gh:amnezia-vpn/amnezia-client#2607": {
    "first_seen": "2026-12-05T20:20+00:00",
-   "last_seen": "2026-12-06T07:24+00:00",
+   "last_seen": "2026-12-06T08:20+00:00",
    "posts": 0,
    "score": 10.8
   },
@@ -139,7 +141,7 @@
   },
   "gh:Flowseal/zapret-discord-youtube#19475": {
    "first_seen": "2026-12-05T20:20+00:00",
-   "last_seen": "2026-12-06T07:24+00:00",
+   "last_seen": "2026-12-06T08:20+00:00",
    "posts": 0,
    "score": 7.5
   },
@@ -151,7 +153,7 @@
   },
   "gh:amnezia-vpn/amnezia-client#2481": {
    "first_seen": "2026-12-06T07:24+00:00",
-   "last_seen": "2026-12-06T07:24+00:00",
+   "last_seen": "2026-12-06T08:20+00:00",
    "posts": 0,
    "score": 7.2
   },
@@ -160,14 +162,26 @@
    "last_seen": "2026-12-06T07:24+00:00",
    "posts": 0,
    "score": 5.0
+  },
+  "habr:438028148065": {
+   "first_seen": "2026-12-06T08:20+00:00",
+   "last_seen": "2026-12-06T08:20+00:00",
+   "posts": 0,
+   "score": 8.0
+  },
+  "habr:521793615684": {
+   "first_seen": "2026-12-06T08:20+00:00",
+   "last_seen": "2026-12-06T08:20+00:00",
+   "posts": 0,
+   "score": 5.0
   }
  },
  "tg_offset": 0,
  "radar_chat_id": null,
- "last_post_at": "2026-12-05T20:20+00:00",
+ "last_post_at": "2026-12-06T08:20+00:00",
  "daily": {
-  "date": "2026-12-05",
-  "count": 2
+  "date": "2026-12-06",
+  "count": 1
  },
  "radar_snapshot": {
   "repos": {

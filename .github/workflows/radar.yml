@@ -1,7 +1,7 @@
-name: Radar (сводки с форумов и GITHUB RADAR)
+name: Radar (сводки с форумов и трекеров)
 
-# Мониторинг профильных источников: NTC.party, OpenWRT, GitHub issues, OONI, IODA,
-# Habr и подборка GITHUB RADAR (репозиторий kort0881/GITHUBRADAR).
+# Мониторинг профильных источников: NTC.party, OpenWRT, GitHub issues, OONI, IODA, Habr.
+# Источник GITHUB RADAR отключён и в посты не идёт.
 # Пишет пост в канал от третьего лица, лимит 2 в сутки, пауза 3 часа.
 #
 # GitHub-расписание ненадёжно (см. post_bot.yml) — рабочий запуск идёт с DE:

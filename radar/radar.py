@@ -2,7 +2,9 @@
 """RADAR MONITOR — мониторинг профильных источников по сетевым блокировкам.
 
 Собирает свежее из NTC.party, OpenWRT, GitHub issues (zapret/ByeDPI/GoodbyeDPI/
-AmneziaWG/Xray/sing-box), OONI, IODA, Habr и приватного канала GITHUB RADAR,
+AmneziaWG/Xray/sing-box), OONI, IODA и Habr. Источник GITHUB RADAR (подборка
+репозиториев) отключён — для постов не используется: collect_radar_repo остаётся
+в файле, но не зарегистрирован в COLLECTORS.
 отсеивает шум и дубли (seen_topics.json), пишет пост-сводку от третьего лица
 и (по флагу --post) публикует в канал.
 
@@ -599,6 +601,14 @@ def _clean_title(t: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+def _strip_md(t: str) -> str:
+    """Убрать markdown-разметку источника: заголовки, жирный, код, зачёркивание."""
+    t = re.sub(r"(?m)^\s{0,3}#{1,6}\s*", "", t)
+    t = t.replace("`", "")
+    t = re.sub(r"\*\*|__|~~", "", t)
+    return t
+
+
 def esc(t: str) -> str:
     return htmlmod.escape(t, quote=False)
 
@@ -683,7 +693,7 @@ def _radar_note(text: str) -> str:
 def compose(it: dict, cfg: dict) -> str:
     kind, m = it["kind"], it["metrics"]
     title = esc(_clean_title(it["title"]))
-    text = it["text"] or ""
+    text = _strip_md(it["text"] or "")
     sol = solutions((text + " " + (m.get("tail") or "")).strip(), 360)
     link = it["url"]
     host = domain(link)
@@ -943,7 +953,6 @@ COLLECTORS = {
     "habr": lambda c, s: collect_habr(c),
     "ooni": lambda c, s: collect_ooni(c),
     "ioda": lambda c, s: collect_ioda(c),
-    "radar": lambda c, s: collect_radar_repo(c, s),
 }
 
 

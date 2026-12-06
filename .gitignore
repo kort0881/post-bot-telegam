@@ -28,3 +28,10 @@ img_*.jpeg
 # posted_articles.db - коммитится в репозиторий
 radar/radar.log
 radar/seen_topics.tmp
+
+# Graphify (граф кода, генерится локально)
+graphify-out/
+
+# SQLite WAL/SHM (сама база коммитится)
+posted_articles.db-shm
+posted_articles.db-wal

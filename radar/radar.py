@@ -494,7 +494,7 @@ def collect_radar_repo(cfg: dict, st: dict) -> list[dict]:
         if old and old != ver:
             out.append(item(f"radarrel:{k}:{ver}", "radar_rel", f"{k} {ver}",
                             f"https://github.com/{k}/releases",
-                            f"В подборке GITHUB RADAR отмечен новый релиз {k}: {ver}, "
+                            f"На GitHub отмечен новый релиз {k}: {ver}, "
                             f"предыдущий — {old}.",
                             {"old": old, "ver": ver}, label="GITHUB RADAR"))
     return out
@@ -728,11 +728,11 @@ def compose(it: dict, cfg: dict) -> str:
     elif kind == "radar_rel":
         facts = _repo_facts(f"https://github.com/{m.get('ver') and it['title'].rsplit(' ', 1)[0]}")
         head = f"<b>{esc(it['title'])}</b>"
-        what = (f"В подборке GITHUB RADAR зафиксирован новый релиз: "
+        what = (f"На GitHub вышел новый релиз: "
                 f"<code>{esc(m.get('old') or '—')}</code> → <code>{esc(m.get('ver') or '')}</code>. "
                 f"{_facts_line(facts, cfg)}")
-        src = "Подборка GITHUB RADAR."
-    else:  # radar — подборка GITHUB RADAR
+        src = "Релиз на GitHub."
+    else:  # radar — свежие репозитории
         repo = _first_link(text) or it["url"]
         facts = _repo_facts(repo) if repo else {}
         name = esc(facts.get("full") or repo.split("github.com/")[-1])
@@ -742,21 +742,21 @@ def compose(it: dict, cfg: dict) -> str:
         if facts.get("fork"):
             parent = facts.get("parent") or "неизвестный репозиторий"
             if any(parent.lower() == r.lower() for r in cfg["owner_repos"]):
-                what = (f"В подборке GITHUB RADAR обнаружился форк репозитория, который ведёт "
+                what = (f"На GitHub обнаружился форк репозитория, который ведёт "
                         f"канал: <code>{esc(parent)}</code> → <code>{name}</code>. "
                         f"{facts_line}{(' ' + esc(note)) if note else ''}")
             else:
-                what = (f"В подборке GITHUB RADAR появился форк <code>{esc(parent)}</code> — "
+                what = (f"На GitHub появился форк <code>{esc(parent)}</code> — "
                         f"<code>{name}</code>. {facts_line}{(' ' + esc(note)) if note else ''}")
         else:
             readme = _readme_excerpt(facts.get("full", "")) if facts.get("full") else ""
             desc = esc(re.sub(r"^[^\w(]+", "", facts.get("desc") or "", flags=re.UNICODE))
             meta = _facts_line(facts, cfg, with_desc=False)
-            what = (f"В подборке GITHUB RADAR появился новый инструмент: <code>{name}</code>"
+            what = (f"На GitHub появился новый инструмент: <code>{name}</code>"
                     f"{(' — ' + desc) if desc else ''}. "
                     f"{(' ' + esc(readme)) if readme else ((' ' + esc(note)) if note else '')}"
                     f"{(' ' + meta) if meta else ''}")
-        src = "Подборка GITHUB RADAR."
+        src = "Свежий репозиторий на GitHub."
 
     parts = [head, "", what, "", f"<i>{src}</i>"]
     if sol:

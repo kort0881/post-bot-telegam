@@ -601,6 +601,14 @@ def _clean_title(t: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+CYR_RE = re.compile(r"[а-яё]", re.I)
+
+
+def has_cyrillic(t: str) -> bool:
+    """Заголовок на русском? Англоязычные тайтлы источников в канал не идут."""
+    return bool(CYR_RE.search(t or ""))
+
+
 def _strip_md(t: str) -> str:
     """Убрать markdown-разметку источника: заголовки, жирный, код, зачёркивание."""
     t = re.sub(r"(?m)^\s{0,3}#{1,6}\s*", "", t)
@@ -711,7 +719,7 @@ def compose(it: dict, cfg: dict) -> str:
         src = f"В ветке {m.get('posts', 0)} сообщений."
     elif kind == "github":
         repo = m.get("repo", "")
-        head = f"<b>{esc(_strip_problem_prefix(it['title']))}</b>"
+        head = f"<b>{esc(_clean_title(_strip_problem_prefix(it['title'])))}</b>"
         if m.get("burst"):
             what = esc(text)
             src = (f"Трекер {repo}: за сутки {m['burst']} обращений по одной теме, "
@@ -984,9 +992,10 @@ def run(argv: list[str] | None = None) -> int:
         log.info("%s: %d кандидатов", name, len(got))
         cands += got
 
-    # отсев уже виденного и мусора
+    # отсев уже виденного и мусора; англоязычные заголовки не публикуем вовсе
+    # (07.12.2026: тайтлы GitHub-issues уходили в канал как есть — «Deadlock between…»)
     cands = [c for c in cands if keyword_hits(c["title"] + " " + c["text"], cfg) >= 1
-             and not is_noise(c["title"], cfg)]
+             and not is_noise(c["title"], cfg) and has_cyrillic(c["title"])]
 
     def usable(c: dict) -> bool:
         m = c["metrics"]

@@ -15,7 +15,7 @@
   },
   "gh:amnezia-vpn/amnezia-client#3274": {
    "first_seen": "2026-12-05T11:57+00:00",
-   "last_seen": "2026-12-05T20:20+00:00",
+   "last_seen": "2026-12-06T07:24+00:00",
    "posts": 0,
    "score": 10.2,
    "posted_at": "2026-12-05T11:57+00:00",
@@ -103,7 +103,7 @@
   },
   "gh:amnezia-vpn/amnezia-client#2933": {
    "first_seen": "2026-12-05T20:20+00:00",
-   "last_seen": "2026-12-05T20:20+00:00",
+   "last_seen": "2026-12-06T07:24+00:00",
    "posts": 0,
    "score": 12.8
   },
@@ -115,7 +115,7 @@
   },
   "gh:amnezia-vpn/amnezia-client#2607": {
    "first_seen": "2026-12-05T20:20+00:00",
-   "last_seen": "2026-12-05T20:20+00:00",
+   "last_seen": "2026-12-06T07:24+00:00",
    "posts": 0,
    "score": 10.8
   },
@@ -139,9 +139,27 @@
   },
   "gh:Flowseal/zapret-discord-youtube#19475": {
    "first_seen": "2026-12-05T20:20+00:00",
-   "last_seen": "2026-12-05T20:20+00:00",
+   "last_seen": "2026-12-06T07:24+00:00",
    "posts": 0,
-   "score": 6.8
+   "score": 7.5
+  },
+  "habr:263555837979": {
+   "first_seen": "2026-12-06T07:24+00:00",
+   "last_seen": "2026-12-06T07:24+00:00",
+   "posts": 0,
+   "score": 8.0
+  },
+  "gh:amnezia-vpn/amnezia-client#2481": {
+   "first_seen": "2026-12-06T07:24+00:00",
+   "last_seen": "2026-12-06T07:24+00:00",
+   "posts": 0,
+   "score": 7.2
+  },
+  "habr:356194809444": {
+   "first_seen": "2026-12-06T07:24+00:00",
+   "last_seen": "2026-12-06T07:24+00:00",
+   "posts": 0,
+   "score": 5.0
   }
  },
  "tg_offset": 0,

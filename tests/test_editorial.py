@@ -221,3 +221,30 @@ def test_parse_quality_tolerates_fences():
     report = parse_quality(raw)
     assert report.first_line == 9
     assert report.source == "llm"
+
+
+def test_parse_quality_reads_specificity_and_allows_missing_field():
+    report = parse_quality('{"first_line": 9, "intrigue": 8, "value": 8, '
+                           '"read_to_end": 8, "specificity": 7}')
+    assert report.specificity == 7.0
+    old = parse_quality('{"first_line": 9, "intrigue": 8, "value": 8, "read_to_end": 8}')
+    assert old.specificity is None
+
+
+def test_quality_gate_rejects_obzor_without_mechanism():
+    from bot.editorial import QualityReport
+
+    obzor = QualityReport(first_line=8, intrigue=8, read_to_end=7, value=8,
+                          specificity=3, share_potential=7)
+    assert obzor.passed is False
+
+    concrete = QualityReport(first_line=8, intrigue=8, read_to_end=7, value=8,
+                             specificity=7, share_potential=7)
+    assert concrete.passed is True
+
+
+def test_prompt_requires_mechanism_not_feature_list():
+    prompt = build_prompt(article(full_text="x" * 500), assessment(), PostFormat.TOOL)
+    assert "КОНКРЕТИКА ВМЕСТО ОБЗОРА" in prompt
+    assert "Перечень возможностей без разбора не публикуй" in prompt
+    assert "обзорщик" not in prompt

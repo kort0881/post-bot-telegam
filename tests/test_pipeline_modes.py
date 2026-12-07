@@ -183,3 +183,31 @@ async def test_engagement_guidance_reaches_generation(db_file, runtime, monkeypa
     await pipeline.run_cycle(runtime, posted)
     assert seen["guidance"], "вовлечение должно передаваться в генерацию"
     assert "провер" in seen["guidance"].lower() or "просьб" in seen["guidance"].lower()
+
+
+async def test_run_cycle_reset_by_peer_does_not_retry_or_save_to_db(db_file, runtime, monkeypatch):
+    monkeypatch.setattr(config, "channel_id", "@test_channel")
+    sleeps = []
+
+    async def fake_sleep(delay):
+        sleeps.append(delay)
+
+    monkeypatch.setattr(pipeline.asyncio, "sleep", fake_sleep)
+
+    calls = 0
+
+    async def reset_send_message(chat_id, text, **kwargs):
+        nonlocal calls
+        calls += 1
+        raise ConnectionResetError(104, "Connection reset by peer")
+
+    runtime.bot.send_message = reset_send_message
+    posted = PostedManager(db_file)
+    posted.set_posting_mode("auto")
+
+    result = await pipeline.run_cycle(runtime, posted)
+    assert result["published"] is False
+    assert calls == 1
+    assert posted.get_stats()["total_posted"] == 0
+    # Внутри send_post повтора нет; задержка 2с приходит только из внешнего цикла run_cycle
+    assert sleeps == [2]

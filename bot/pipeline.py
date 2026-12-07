@@ -8,8 +8,9 @@ from typing import Dict, List, Optional
 from aiogram import Bot
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
-from aiogram.exceptions import TelegramAPIError
+from aiogram.exceptions import AiogramError, TelegramAPIError
 from aiogram.types import LinkPreviewOptions
+from aiohttp import ClientError
 
 from .analytics import popular_topics
 from .assessment import Assessment, assess_article, heuristic_assessment
@@ -35,6 +36,8 @@ from .rating import (
     priority_band,
     rank_candidates,
 )
+from .retry_policy import plan
+from .telegram_errors import classify
 from .textutils import (
     get_content_hash,
     get_sorted_word_signature,
@@ -193,16 +196,32 @@ def select_candidates(candidates: List[Article], posted: PostedManager) -> List[
     return ranked
 
 
+_SEND_POST_RETRY_KINDS = frozenset({"network_connect", "connect_timeout", "retry_after"})
+
+
+def _short_error_name(exc: BaseException) -> str:
+    orig = getattr(exc, "original", None)
+    if isinstance(orig, BaseException):
+        return type(orig).__name__
+    if exc.__cause__ is not None and type(exc).__name__ == "TelegramNetworkError":
+        return type(exc.__cause__).__name__
+    return type(exc).__name__
+
+
 # ====================== ПУБЛИКАЦИЯ ======================
 async def send_post(article: Article, text: str, posted: PostedManager, bot: Bot,
                     topic: str, post_format: str, score: int,
                     rubric: str = "") -> Optional[int]:
     """Отправить пост и завести статистику. Возвращает message_id или None.
 
-    Повторной отправки после сбоя нет: дубль в канале хуже пропуска (ТЗ §13).
+    Повторяем только там, где доставка точно не состоялась: фаза соединения (connect refuse/DNS,
+    ClientConnectorError, connect-таймаут) и 429 с retry_after не больше потолка. Неоднозначный
+    обрыв после отправки, общий таймаут ожидания ответа, 5xx и любые 4xx — пропуск без повтора:
+    дубль в канале хуже пропуска (ТЗ §13).
     """
+    max_attempts = 3
     message = None
-    for attempt in range(2):
+    for attempt in range(max_attempts):
         try:
             message = await bot.send_message(
                 config.channel_id,
@@ -215,12 +234,15 @@ async def send_post(article: Article, text: str, posted: PostedManager, bot: Bot
                 ),
             )
             break
-        except TelegramAPIError as e:
+        except (AiogramError, ClientError, asyncio.TimeoutError, OSError) as e:
             logger.error(f"❌ Telegram ошибка отправки (попытка {attempt + 1}): {e}")
-            if attempt == 0:
-                await asyncio.sleep(3)
-            else:
+            info = classify(e)
+            decision = plan(info, attempt, max_attempts=max_attempts)
+            if not decision.retry or info.kind not in _SEND_POST_RETRY_KINDS:
                 return None
+            await asyncio.sleep(decision.delay)
+    else:
+        return None
 
     message_id = getattr(message, "message_id", None)
     logger.info(f"✅ ОПУБЛИКОВАНО [{post_format}/{topic}][{article.source}]: {article.title[:50]}")
@@ -283,17 +305,20 @@ async def notify_approval(bot: Bot, item_id: Optional[int], article: Article,
 
 # ====================== ПРОГОН ======================
 async def check_telegram_connection(bot: Bot) -> bool:
-    try:
-        logger.info("🔌 Проверка подключения к Telegram...")
-        me = await asyncio.wait_for(bot.get_me(), timeout=config.telegram_timeout)
-        logger.info(f"✅ Telegram OK: @{me.username}")
-        return True
-    except asyncio.TimeoutError:
-        logger.error("❌ Telegram: Timeout при подключении")
-        return False
-    except Exception as e:
-        logger.error(f"❌ Telegram: {e}")
-        return False
+    max_attempts = 5
+    logger.info("🔌 Проверка подключения к Telegram...")
+    for attempt in range(max_attempts):
+        try:
+            me = await asyncio.wait_for(bot.get_me(), timeout=config.telegram_timeout)
+            logger.info(f"✅ Telegram OK: @{me.username}")
+            return True
+        except (AiogramError, ClientError, asyncio.TimeoutError, OSError) as e:
+            logger.error(f"❌ Telegram: попытка {attempt + 1}/{max_attempts}: {_short_error_name(e)}")
+            decision = plan(classify(e), attempt, max_attempts=max_attempts)
+            if not decision.retry:
+                return False
+            await asyncio.sleep(decision.delay)
+    return False
 
 
 async def _evaluate_candidate(article: Article, llm: GroqLLM, extracted: int,

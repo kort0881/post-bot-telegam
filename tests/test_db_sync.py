@@ -191,6 +191,40 @@ def test_backup_is_read_only_for_server(tmp_path):
     assert _urls(server / DB_NAME) == ["https://e.com/1"]
 
 
+def test_prune_keeps_latest_72_and_old_wal(tmp_path):
+    """Обрезка бэкапов: 72 основных файла, -wal/-shm не сбивают счётчик."""
+    import subprocess
+    from db_sync import prune_command
+
+    backups = tmp_path / "backups"
+    backups.mkdir()
+    base = 1_700_000_000
+    # 80 основных снапшотов: имени «старше» соответствует меньший mtime
+    for i in range(80):
+        p = backups / f"{DB_NAME}.2026120{1 + i // 24}-{i % 24:02d}00"
+        p.write_text("x")
+        os.utime(p, (base + i * 3600, base + i * 3600))
+    # старые и свежие -wal/-shm
+    old_wal = backups / f"{DB_NAME}.20260101-0000-wal"
+    old_shm = backups / f"{DB_NAME}.20260101-0000-shm"
+    new_wal = backups / f"{DB_NAME}.20261208-1500-wal"
+    for p in (old_wal, old_shm):
+        p.write_text("x")
+        os.utime(p, (base, base))          # 2023 год — старше суток
+    new_wal.write_text("x")               # mtime = сейчас
+
+    subprocess.run(prune_command(str(tmp_path)), shell=True, check=True, executable="/bin/bash")
+
+    left = sorted(p.name for p in backups.iterdir())
+    main = [n for n in left if not n.endswith(("-wal", "-shm"))]
+    assert len(main) == 72
+    # остались именно последние 72 (с mtime base+8h .. base+79h)
+    assert f"{DB_NAME}.2026120{1 + 79 // 24}-{79 % 24:02d}00" in main
+    assert f"{DB_NAME}.2026120{1 + 7 // 24}-{7 % 24:02d}00" not in main
+    assert not old_wal.exists() and not old_shm.exists()
+    assert new_wal.exists()
+
+
 SETTINGS_SCHEMA = "CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT);"
 
 

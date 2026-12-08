@@ -48,6 +48,26 @@ from merge_db import merge, quick_check, read_settings, write_settings  # noqa: 
 DB_NAME = "posted_articles.db"
 TABLES = ("posted_articles", "post_stats", "editorial_queue")
 
+# Обрезка бэкапов на сервере. Основные снапшоты (DB.<stamp>) храним последние
+# KEEP_BACKUPS штук — при почасовых прогонах это ~3 суток. -wal/-shm считаются
+# отдельно: в счётчик основных файлов они не входят, а старые (старше
+# WAL_MAX_AGE_MIN минут) убираются по возрасту.
+KEEP_BACKUPS = 72
+WAL_MAX_AGE_MIN = 24 * 60
+
+
+def prune_command(target_dir: str) -> str:
+    """Команда обрезки каталога backups на сервере (выполняется в shell)."""
+    backups = f"{target_dir.rstrip('/')}/backups"
+    return (
+        f"cd {backups} 2>/dev/null || exit 0; "
+        f"find . -maxdepth 1 -type f -name '{DB_NAME}.*' ! -name '*-wal' ! -name '*-shm' "
+        "-printf '%T@\\t%p\\n' | sort -rn | tail -n +"
+        f"{KEEP_BACKUPS + 1} | cut -f2- | xargs -r rm -f; "
+        f"find . -maxdepth 1 -type f \\( -name '{DB_NAME}.*-wal' -o -name '{DB_NAME}.*-shm' \\) "
+        f"-mmin +{WAL_MAX_AGE_MIN} -delete"
+    )
+
 
 def checkpoint(path: str) -> None:
     """Слить WAL в основной файл: иначе в снапшот/на сервер уедет неполный образ."""
@@ -169,6 +189,7 @@ class SshTransport:
         stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M")
         snap = f"{self.target_dir}/.snapshot-{stamp}.db"
         self.run(f"mkdir -p {self.target_dir}/backups && cp {self.live} {self.target_dir}/backups/{DB_NAME}.{stamp}")
+        self.run(prune_command(self.target_dir))
         code, out = self.run(f'python3 -c "{self.SNAPSHOT_CODE}" {self.live} {snap}')
         if code != 0 or "snapshot_check: ok" not in out:
             raise RuntimeError("снапшот на сервере не снялся или битый — синхронизация остановлена")

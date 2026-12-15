@@ -194,6 +194,7 @@ def test_backup_is_read_only_for_server(tmp_path):
 def test_prune_keeps_latest_72_and_old_wal(tmp_path):
     """Обрезка бэкапов: 72 основных файла, -wal/-shm не сбивают счётчик."""
     import subprocess
+
     from db_sync import prune_command
 
     backups = tmp_path / "backups"

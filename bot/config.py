@@ -83,6 +83,7 @@ RSS_FEEDS = [
     ("https://kod.ru/rss", "Kod.ru"),
     ("https://xakep.ru/feed/", "Xakep"),
     ("https://te-st.ru/feed/", "Теплица"),
+    ("https://techora.ru/rss.xml", "Techora"),
     ("https://news.ycombinator.com/rss", "Hacker News"),
     ("https://habr.com/ru/rss/feed/1cf1798b4d67ac63d1869bba8f26920f"
      "?fl=ru&complexity=high&rating=10&types%5B%5D=article"

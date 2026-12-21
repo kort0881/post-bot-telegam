@@ -244,10 +244,34 @@ class QualityReport:
         }
 
 
-def choose_format(assessment: Assessment, recent_formats: Optional[List[str]] = None) -> str:
+# Промо-материал: цена, подписка, тариф, акция. Такую новость нельзя превращать
+# в инструкцию по покупке (случай 21.12.2026: пост про рост цены Telegram Premium
+# вышел как howto «оформи двухлетнюю подписку за 2990 ₽» — рекламный чек-лист).
+MONEY_RE = re.compile(r"(₽|руб\.|рублей|рубл|доллар|\$|€)", re.IGNORECASE)
+OFFER_RE = re.compile(
+    r"(подписк|тариф|premium|премиум|акци|скидк|промокод|оформ|оплат|куп(ить|лю|и)|"
+    r"цена|цены|стоимость|подорож|подорожа|дешевле)", re.IGNORECASE)
+PROMO_CTA_RE = re.compile(
+    r"(оформ(и|ите|ляй|ляйте)\s+(подписк|premium|премиум|тариф|двухгод)"
+    r"|нажмите\s+[«\"']|успейте|экономьте|проверьте сумму|проверьте, что сумма)",
+    re.IGNORECASE)
+
+
+def is_promo_material(article: Article) -> bool:
+    """Материал про цену/подписку/акцию: нужен разбор, а не шаги покупки."""
+    text = " ".join(filter(None, [article.title, article.summary, article.full_text or ""]))
+    return bool(MONEY_RE.search(text) and OFFER_RE.search(text))
+
+
+def choose_format(assessment: Assessment, recent_formats: Optional[List[str]] = None,
+                  article: Optional[Article] = None) -> str:
     """Формат материала с учётом баланса §12 и целевого распределения §5."""
     recent_formats = [f for f in (recent_formats or []) if f]
     proposed = assessment.post_format if assessment.post_format in PostFormat.ALL else PostFormat.CONSEQUENCE
+
+    if proposed == PostFormat.HOWTO and article is not None and is_promo_material(article):
+        logger.info("  💰 промо/цена: howto → consequence (без инструкции по покупке)")
+        proposed = PostFormat.CONSEQUENCE
 
     tail = recent_formats[: config.max_same_format_in_row]
     if len(tail) >= config.max_same_format_in_row and all(f == proposed for f in tail):
@@ -280,6 +304,14 @@ def build_prompt(article: Article, assessment: Assessment, fmt: str,
         if extra_guidance else ""
     )
 
+    promo_block = (
+        "\nПРОМО-МАТЕРИАЛ (цена, подписка, тариф, акция). Это новость о цене, а не инструкция\n"
+        "по покупке. Пиши, что меняется, с какого срока и кого касается, чем это обернётся.\n"
+        "Не пересказывай шаги оформления из исходника: никаких «откройте бота», «нажмите кнопку»,\n"
+        "«оформите сейчас», «проверьте сумму», «экономьте». Призыва к покупке в тексте быть не должно.\n"
+        if is_promo_material(article) else ""
+    )
+
     return f"""Ты — технический редактор Telegram-канала «Доступ к интернету»: блокировки, обход DPI, VPN, сети, безопасность, ИИ.
 Твоя задача — написать публикацию в формате «{PostFormat.TITLES[fmt]}», а не пересказ новости.
 
@@ -299,6 +331,7 @@ def build_prompt(article: Article, assessment: Assessment, fmt: str,
 Текст: {content[: config.max_fulltext_chars]}
 {partial_note}
 {engagement_block}
+{promo_block}
 
 {STYLE_RULES}
 
@@ -481,6 +514,8 @@ async def generate_post(
 
         body = normalize_formatting(strip_meta_leaks(strip_service_lines(raw)))
         ok, reason = validate_post(body, fmt)
+        if ok and is_promo_material(article) and PROMO_CTA_RE.search(body):
+            ok, reason = False, "PROMO_CTA (призыв оформить покупку в промо-новости)"
         if not ok:
             logger.warning(f"  ⚠️ [{fmt}] отклонено по форме: {reason}")
             if reason.startswith("TEXT_TOO_LONG"):

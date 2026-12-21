@@ -248,3 +248,56 @@ def test_prompt_requires_mechanism_not_feature_list():
     assert "КОНКРЕТИКА ВМЕСТО ОБЗОРА" in prompt
     assert "Перечень возможностей без разбора не публикуй" in prompt
     assert "обзорщик" not in prompt
+
+
+def promo_article():
+    return Article(
+        title="Telegram Premium в РФ подорожает с января 2027 года",
+        summary="Пользователям без активной подписки предлагают оформить два года за 2990 ₽",
+        link="https://techora.ru/news/telegram-premium",
+        source="Techora",
+        full_text=("Telegram предупреждает: с января 2027 года стоимость Premium вырастет. "
+                   "Чтобы зафиксировать цену, оформите двухгодичную подписку за 2990 ₽ — "
+                   "это 125 ₽ в месяц. Откройте @PremiumBot, нажмите «2 года», проверьте сумму."),
+    )
+
+
+def test_choose_format_promo_howto_becomes_consequence():
+    assert choose_format(assessment(PostFormat.HOWTO), [], promo_article()) == PostFormat.CONSEQUENCE
+
+
+def test_choose_format_promo_keeps_other_formats():
+    assert choose_format(assessment(PostFormat.ANALYSIS), [], promo_article()) == PostFormat.ANALYSIS
+
+
+def test_choose_format_non_promo_howto_untouched():
+    assert choose_format(assessment(PostFormat.HOWTO), [], article("как настроить DNS")) == PostFormat.HOWTO
+
+
+def test_prompt_promo_block_only_for_promo():
+    promo_prompt = build_prompt(promo_article(), assessment(PostFormat.CONSEQUENCE), PostFormat.CONSEQUENCE)
+    assert "ПРОМО-МАТЕРИАЛ" in promo_prompt
+    plain_prompt = build_prompt(article("как настроить DNS"), assessment(), PostFormat.HOWTO)
+    assert "ПРОМО-МАТЕРИАЛ" not in plain_prompt
+
+
+@pytest.mark.asyncio
+async def test_generate_post_rejects_promo_cta():
+    cta_body = (
+        "Telegram Premium с января 2027 года подорожает, и до 31 декабря 2026 года действует "
+        "двухгодичная подписка за 2990 ₽, это около 125 ₽ в месяц. Сейчас месяц стоит 299 ₽, "
+        "год 1990 ₽, так что второй год обходится в тысячу.\n\n"
+        "Оформите подписку за 2990 ₽ в @PremiumBot, пока цена не выросла. "
+        "Проверьте сумму перед оплатой, чтобы не взять месячный счёт за 299 ₽.\n\n"
+        "Акция доступна только тем, у кого нет активного Premium, и цены через App Store "
+        "могут отличаться от цен в боте."
+    )
+    good_body = GOOD_BODY + " Подписка на сервис стоит 299 ₽ в месяц, тариф не менялся."
+    llm = RouteLLM(bodies=[cta_body, good_body], quality={"first_line": 9, "intrigue": 8, "read_to_end": 8,
+                                                          "value": 8, "specificity": 7, "share_potential": 6,
+                                                          "problems": [], "clicbait": False})
+    result = await generate_post(promo_article(), assessment(PostFormat.CONSEQUENCE),
+                                 PostFormat.CONSEQUENCE, llm=llm)
+    assert result is not None
+    assert result.attempts == 2
+    assert "Оформите подписку" not in result.body

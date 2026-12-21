@@ -433,7 +433,7 @@ async def run_cycle(runtime: Runtime, posted: PostedManager,
             posted.log_rejected(article, f"FINAL_{story_reason}")
             continue
 
-        post_format = choose_format(assessment, recent_formats)
+        post_format = choose_format(assessment, recent_formats, article)
         rubric_plan = choose_rubric(post_format, recent)
         engagement = engagement_request(article, post_format, popular)
         generated = await generate_post(

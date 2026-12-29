@@ -167,6 +167,18 @@ def test_check_style_flags_question_ending():
     assert reason == "ENDS_WITH_QUESTION"
 
 
+def test_check_style_flags_ukraine_and_war_topic():
+    # 29.12.2026: война и Украина — запрещённая тема, даже упоминание
+    for text in (
+        "Депутат Рады призвал запретить Telegram на Украине.",
+        "ВСУ атаковали БПЛА, обстрел продолжается.",
+        "Ukraine bans Telegram: Kyiv explains the reason.",
+    ):
+        ok, reason = check_style(text)
+        assert not ok
+        assert reason.startswith("BANNED_TOPIC"), reason
+
+
 def test_choose_format_respects_row_limit():
     proposed = PostFormat.HOWTO
     chosen = choose_format(assessment(PostFormat.HOWTO), [PostFormat.HOWTO, PostFormat.HOWTO])

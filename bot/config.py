@@ -175,6 +175,19 @@ POLITICS_EXCLUDE = [
     "сенатор", "импичмент", "президент сша",
 ]
 
+# 29.12.2026, слово владельца: темы войны и Украины в канале запрещены полностью,
+# даже упоминание. Пост 7496 «Депутат Рады призвал запретить Telegram на Украине»
+# прошёл фильтр (в POLITICS_EXCLUDE не было ни Украины, ни войны) и был удалён
+# владельцем вручную. Эти же слова проверяются в готовом тексте поста
+# (bot/editorial.py, check_style → BANNED_TOPIC).
+UKRAINE_WAR_EXCLUDE = [
+    "украин", "україн", "ukrain", "киев", "київ", "зеленск",
+    "верховная рада", "верховной рады", "верховную раду", "депутат рады", "депутаты рады",
+    "войн", "военн", "боев", "war", "warfare", "всу", "бпла", "fpv",
+    "обстрел", "минобороны", "мобилиз", "спецоперац", "фронтов", "беженц",
+]
+POLITICS_EXCLUDE = POLITICS_EXCLUDE + UKRAINE_WAR_EXCLUDE
+
 BUSINESS_EXCLUDE = [
     "steps down", "resigns", "fired", "laid off", "layoffs", "new ceo", "new cto",
     "promoted to", "departing", "leaves company", "board meeting", "shareholder",

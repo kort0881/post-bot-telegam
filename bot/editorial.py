@@ -12,16 +12,22 @@ from dataclasses import dataclass, field
 from typing import List, Optional, Tuple
 
 from .assessment import Assessment
-from .config import POST_LENGTH_LIMITS, config
+from .config import POST_LENGTH_LIMITS, UKRAINE_WAR_EXCLUDE, config
 from .llm import GroqLLM, LLMError
 from .models import Article, PostFormat, Topic
 from .textutils import (
+    TermMatcher,
     count_sentences,
     has_repeated_sentences,
     is_valid_post_text,
     parse_json_object,
     strip_service_lines,
 )
+
+# 29.12.2026: тема войны и Украины запрещена в канале целиком — даже упоминание.
+# Материал с такими словами режется ещё в фильтре (POLITICS), а этот матчер —
+# последняя страховка: модель не должна протащить тему в готовый текст.
+BANNED_TOPIC = TermMatcher(UKRAINE_WAR_EXCLUDE, name="banned_topic")
 
 logger = logging.getLogger(__name__)
 
@@ -57,6 +63,10 @@ STYLE_RULES = """# РОЛЬ
 - Не пиши, что редакция, бот или ты «протестировали», «проверили» или «попробовали» что-либо, если в исходнике нет такого факта.
 - Если для ясного поста не хватает данных (нет даты, суммы, источника), не заполняй пробел догадкой. Либо прямо напиши, что деталей пока нет, либо обойди этот пункт.
 - Не добавляй оценок («прорыв», «провал», «скандал»), которых нет в материале. Мнение автора допустимо только если оно запрошено, и тогда оно явно помечено как мнение.
+
+# ЗАПРЕЩЁННЫЕ ТЕМЫ
+
+- Война, боевые действия, Украина и всё, что с ними связано (ВСУ, БПЛА, Рада, Зеленский, мобилизация, обстрелы, фронт), в канале не упоминаются НИКАК. Даже если исходный материал про это или касается краем — не пиши пост. Если тема всплывает в другом сюжете (например, запрет Telegram), пиши только про технологию и регулирование, без Украины и без войны.
 
 # КОНКРЕТИКА ВМЕСТО ОБЗОРА
 
@@ -397,6 +407,9 @@ def check_style(text: str) -> Tuple[bool, str]:
             return False, f"BANNED_ENDING ({phrase})"
     if lowered.rstrip().endswith("?"):
         return False, "ENDS_WITH_QUESTION"
+    banned_topic = BANNED_TOPIC.matches(lowered)
+    if banned_topic:
+        return False, f"BANNED_TOPIC ({banned_topic[0]})"
     return True, "OK"
 
 

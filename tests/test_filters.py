@@ -133,3 +133,37 @@ def test_us_congress_hearing_in_russian_is_politics():
         "Новоиспечённый глава Nvidia даст в начале декабря показания Палате представителей США"))
     assert ok is False
     assert reason.startswith("POLITICS")
+
+
+# ===== 29.12.2026: война и Украина — запрещённая тема =====
+
+def test_ukraine_telegram_ban_post_is_rejected():
+    # именно этот пост ушёл в канал 29.12.2026 (msg 7496) и был удалён владельцем
+    ok, reason = evaluate_relevance(_art(
+        "Депутат Рады призвал запретить Telegram на Украине и ввести санкции Дуровым"))
+    assert ok is False
+    assert reason.startswith("POLITICS")
+
+
+def test_war_news_is_rejected():
+    ok, reason = evaluate_relevance(_art(
+        "ВСУ атаковали БПЛА нефтебазу: обстрел продолжается, мобилизация усилена"))
+    assert ok is False
+    assert reason.startswith("POLITICS")
+
+
+def test_ukraine_english_news_is_rejected():
+    ok, reason = evaluate_relevance(_art(
+        "Ukraine blocks Telegram: Kyiv says the ban protects national security"))
+    assert ok is False
+    assert reason.startswith("POLITICS")
+
+
+def test_russian_tech_news_still_passes_after_ban():
+    for title in (
+        "Роскомнадзор получит 60 млрд рублей на блокировку VPN в 2027 году",
+        "Минцифры предложило новый порядок блокировки VPN-протоколов",
+        "ИИ-агент для фронтенда ускорил вёрстку в три раза",
+    ):
+        ok, reason = evaluate_relevance(_art(title))
+        assert ok is True, f"{title}: {reason}"
